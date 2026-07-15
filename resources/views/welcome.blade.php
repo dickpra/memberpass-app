@@ -259,7 +259,7 @@
                                         {{ $symbol }} {{ $displayOriginal }}
                                     </span>
                                     <span class="text-[10px] font-bold text-red-500 bg-red-50 px-1.5 py-0.5 rounded">
-                                        HEMAT {{ $symbol }} {{ $currency == 'USD' ? number_format($saving, 2) : number_format($saving, 0, ',', '.') }}
+                                        SAVE {{ $symbol }} {{ $currency == 'USD' ? number_format($saving, 2) : number_format($saving, 0, ',', '.') }}
                                     </span>
                                 </div>
                             @endif
