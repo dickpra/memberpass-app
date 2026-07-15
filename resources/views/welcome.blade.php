@@ -40,43 +40,83 @@
 
     {{-- ================= NAVBAR ================= --}}
     <nav class="fixed w-full z-50 transition-all duration-300 glass">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex justify-between items-center h-20">
-                
-                {{-- Logo --}}
-                <div class="flex items-center gap-3">
-                    @if(!empty($settings->site_logo))
-                        <img src="{{ asset('storage/' . $settings->site_logo) }}" class="h-9 w-auto" alt="Logo">
-                    @else
-                        {{-- Fallback Logo Text --}}
-                        <div class="w-10 h-10 bg-green-600 rounded-lg flex items-center justify-center text-white font-bold text-xl">W</div>
-                    @endif
-                    <span class="font-bold text-xl tracking-tight text-slate-900">
-                        {{ $settings->site_title ?? 'WFIEd' }}
-                    </span>
-                </div>
-
-                {{-- Nav Links --}}
-                <div class="hidden md:flex items-center gap-8">
-                    <a href="#benefits" class="text-sm font-semibold text-slate-600 hover:text-green-600 transition">Benefits</a>
-                    <a href="#pricing" class="text-sm font-semibold text-slate-600 hover:text-green-600 transition">Membership</a>
-                    <a href="#faq" class="text-sm font-semibold text-slate-600 hover:text-green-600 transition">FAQ</a>
-                </div>
-
-                {{-- Auth Buttons --}}
-                <div class="flex items-center gap-3">
-                    @auth
-                        <a href="{{ url('/member') }}" class="font-semibold text-slate-700 hover:text-green-600">Dashboard</a>
-                    @else
-                        <a href="{{ url('/member/login') }}" class="hidden md:block font-semibold text-slate-600 hover:text-slate-900">Sign In</a>
-                        <a href="{{ url('/member/register') }}" class="bg-slate-900 hover:bg-black text-white px-5 py-2.5 rounded-full font-bold text-sm transition transform hover:scale-105 shadow-lg">
-                            Join Membership
-                        </a>
-                    @endauth
-                </div>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex justify-between items-center h-20">
+            
+            {{-- Logo --}}
+            <div class="flex items-center gap-3">
+                @if(!empty($settings->site_logo))
+                    <img src="{{ asset('storage/' . $settings->site_logo) }}" class="h-9 w-auto" alt="Logo">
+                @else
+                    {{-- Fallback Logo Text --}}
+                    <div class="w-10 h-10 bg-green-600 rounded-lg flex items-center justify-center text-white font-bold text-xl">W</div>
+                @endif
+                <span class="font-bold text-xl tracking-tight text-slate-900">
+                    {{ $settings->site_title ?? 'WFIEd' }}
+                </span>
             </div>
+
+            {{-- Nav Links --}}
+            <div class="hidden md:flex items-center gap-8">
+                <a href="#benefits" class="text-sm font-semibold text-slate-600 hover:text-green-600 transition">Benefits</a>
+                <a href="#pricing" class="text-sm font-semibold text-slate-600 hover:text-green-600 transition">Membership</a>
+                <a href="#faq" class="text-sm font-semibold text-slate-600 hover:text-green-600 transition">FAQ</a>
+            </div>
+
+            {{-- Auth Buttons --}}
+            <div class="flex items-center gap-3">
+                {{-- Cek apakah ada sesi login di guard 'web' ATAU guard 'admin' --}}
+                @if(auth()->check() || auth()->guard('admin')->check())
+                    
+                    {{-- Ambil data user dari guard mana pun yang sedang aktif --}}
+                    @php
+                        $activeUser = auth()->user() ?? auth()->guard('admin')->user();
+                    @endphp
+
+                    @if($activeUser->role === 'admin')
+                        <a href="{{ url('/admin') }}" class="font-semibold text-slate-700 hover:text-green-600">Admin Dashboard</a>
+                    @else
+                        <a href="{{ url('/member') }}" class="font-semibold text-slate-700 hover:text-green-600">Dashboard</a>
+                    @endif
+
+                @else
+                    {{-- Tampilan Jika Belum Login (Dropdown Sign In & Register) --}}
+                    <div class="relative hidden md:block">
+                        <button id="signInBtn" class="font-semibold text-slate-600 hover:text-slate-900 flex items-center gap-1 focus:outline-none">
+                            Sign In
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                            </svg>
+                        </button>
+                        
+                        <div id="signInDropdown" class="hidden absolute right-0 mt-2 w-48 bg-white border border-slate-100 rounded-md shadow-lg z-50 overflow-hidden">
+                            <div class="py-1">
+                                <a href="{{ url('/member/login') }}" class="flex items-center gap-3 px-4 py-3 text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition whitespace-nowrap">
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 shrink-0">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
+                                    </svg>
+                                    <span>As Member</span>
+                                </a>
+                                
+                                <a href="{{ url('/admin/login') }}" class="flex items-center gap-3 px-4 py-3 text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition border-t border-slate-100 whitespace-nowrap">
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 shrink-0">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285Z" />
+                                    </svg>
+                                    <span>As Admin</span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <a href="{{ url('/member/register') }}" class="bg-slate-900 hover:bg-black text-white px-5 py-2.5 rounded-full font-bold text-sm transition transform hover:scale-105 shadow-lg">
+                        Join Membership
+                    </a>
+                @endif
+            </div>
+            
         </div>
-    </nav>
+    </div>
+</nav>
 
     {{-- ================= HERO SECTION ================= --}}
     <section class="hero-pattern pt-40 pb-20 lg:pt-52 lg:pb-32 relative overflow-hidden">
@@ -390,5 +430,30 @@
         </div>
     </footer>
 
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    // --- Kode Dropdown untuk Menu Pertama (Jika masih ada di halaman yang sama) ---
+    // (biarkan kode loginBtn yang sebelumnya di sini jika dipakai)
+    
+    // --- Kode Dropdown untuk Menu "Sign In" ---
+    const signInBtn = document.getElementById('signInBtn');
+    const signInDropdown = document.getElementById('signInDropdown');
+
+    if (signInBtn && signInDropdown) {
+        // Buka/Tutup dropdown saat tombol Sign In diklik
+        signInBtn.addEventListener('click', function(event) {
+            event.stopPropagation(); // Mencegah klik menyebar ke body
+            signInDropdown.classList.toggle('hidden');
+        });
+
+        // Tutup dropdown otomatis jika user mengklik area lain di luar menu
+        document.addEventListener('click', function(event) {
+            if (!signInBtn.contains(event.target) && !signInDropdown.contains(event.target)) {
+                signInDropdown.classList.add('hidden');
+            }
+        });
+    }
+});
+</script>
 </body>
 </html>

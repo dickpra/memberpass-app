@@ -34,6 +34,7 @@ class MemberPanelProvider extends PanelProvider
             ->colors([
                 'primary' => Color::Blue,
             ])
+            ->passwordReset()
             ->emailVerification()
             ->topNavigation()
             ->login()
